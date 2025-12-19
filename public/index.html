@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>Messenger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Форма авторизации -->
+    <div id="auth-container" class="container">
+      <div class="auth-box">
+        <h1>Messenger</h1>
+        <p class="subtitle">Общайтесь в реальном времени</p>
+        
+        <!-- Табы -->
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Вход</button>
+          <button class="tab" data-tab="register">Регистрация</button>
+        </div>
+
+        <!-- Форма входа -->
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="login-email">Email</label>
+            <input type="email" id="login-email" placeholder="email@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="login-password">Пароль</label>
+            <input type="password" id="login-password" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Войти</button>
+        </form>
+
+        <!-- Форма регистрации -->
+        <form id="register-form" class="auth-form hidden">
+          <div class="form-group">
+            <label for="register-username">Имя пользователя</label>
+            <input type="text" id="register-username" placeholder="Ваше имя" required minlength="2">
+          </div>
+          <div class="form-group">
+            <label for="register-email">Email</label>
+            <input type="email" id="register-email" placeholder="email@example.com" required>
+          </div>
+          <div class="form-group">
+            <label for="register-password">Пароль</label>
+            <input type="password" id="register-password" placeholder="Минимум 6 символов" required minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+        </form>
+
+        <div id="auth-error" class="error-message hidden"></div>
+      </div>
+    </div>
+
+    <!-- Основной интерфейс чата -->
+    <div id="chat-container" class="container hidden">
+      <!-- Боковая панель -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="user-info">
+            <span class="user-avatar" id="user-avatar"></span>
+            <span class="user-name" id="user-name">Пользователь</span>
+          </div>
+          <button id="logout-btn" class="btn-icon" title="Выйти">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="chat-actions">
+          <button id="new-chat-btn" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Новый чат
+          </button>
+        </div>
+
+        <div class="search-box">
+          <input type="text" id="search-chats" placeholder="Поиск чатов...">
+        </div>
+
+        <div id="chats-list" class="chats-list">
+          <div class="loading">Загрузка чатов...</div>
+        </div>
+      </aside>
+
+      <!-- Область чата -->
+      <main class="chat-area">
+        <!-- Пустое состояние -->
+        <div id="empty-state" class="empty-state">
+          <div class="empty-icon">
+            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+          </div>
+          <h2>Выберите чат</h2>
+          <p>Выберите чат из списка или создайте новый</p>
+        </div>
+
+        <!-- Активный чат -->
+        <div id="active-chat" class="active-chat hidden">
+          <header class="chat-header">
+            <div class="chat-info">
+              <h2 id="chat-name">Название чата</h2>
+              <span id="chat-members" class="chat-members-count"></span>
+            </div>
+            <div class="chat-actions-menu">
+              <button id="chat-members-btn" class="btn-icon" title="Участники">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                  <circle cx="9" cy="7" r="4"/>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </button>
+              <button id="edit-chat-btn" class="btn-icon" title="Редактировать">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                  <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                </svg>
+              </button>
+              <button id="delete-chat-btn" class="btn-icon" title="Удалить">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  <line x1="10" y1="11" x2="10" y2="17"/>
+                  <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+              </button>
+            </div>
+          </header>
+
+          <div id="messages-container" class="messages-container">
+            <div class="loading">Загрузка сообщений...</div>
+          </div>
+
+          <div id="typing-indicator" class="typing-indicator hidden">
+            <span></span> печатает...
+          </div>
+
+          <form id="message-form" class="message-form">
+            <input type="text" id="message-input" placeholder="Введите сообщение..." autocomplete="off">
+            <button type="submit" class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </main>
+    </div>
+
+    <!-- Модальные окна -->
+    <!-- Создание чата -->
+    <div id="create-chat-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Создать новый чат</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <form id="create-chat-form">
+          <div class="form-group">
+            <label for="chat-name-input">Название чата</label>
+            <input type="text" id="chat-name-input" placeholder="Введите название" required>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+            <button type="submit" class="btn btn-primary">Создать</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Редактирование чата -->
+    <div id="edit-chat-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Редактировать чат</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <form id="edit-chat-form">
+          <div class="form-group">
+            <label for="edit-chat-name">Название чата</label>
+            <input type="text" id="edit-chat-name" required>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Участники чата -->
+    <div id="members-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Участники чата</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="members-search">
+          <input type="text" id="search-users-input" placeholder="Найти пользователя...">
+          <div id="search-users-results" class="search-results hidden"></div>
+        </div>
+        <div id="members-list" class="members-list">
+          <div class="loading">Загрузка...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Редактирование сообщения -->
+    <div id="edit-message-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>Редактировать сообщение</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <form id="edit-message-form">
+          <div class="form-group">
+            <textarea id="edit-message-text" rows="3" required></textarea>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Подтверждение удаления -->
+    <div id="confirm-modal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="confirm-title">Подтверждение</h3>
+          <button class="modal-close">&times;</button>
+        </div>
+        <p id="confirm-message">Вы уверены?</p>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-cancel">Отмена</button>
+          <button type="button" id="confirm-btn" class="btn btn-danger">Удалить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомления -->
+  <div id="notifications" class="notifications"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

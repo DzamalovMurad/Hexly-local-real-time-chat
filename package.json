@@ -1,0 +1,29 @@
+{
+  "name": "realtime-chat-app",
+  "version": "1.0.0",
+  "description": "Реал-тайм чат-приложение на Express с WebSocket, CRUD и аутентификацией",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "chat",
+    "websocket",
+    "express",
+    "realtime"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "joi": "^17.11.0",
+    "jsonwebtoken": "^9.0.2",
+    "sqlite3": "^5.1.6",
+    "ws": "^8.14.2"
+  }
+}
